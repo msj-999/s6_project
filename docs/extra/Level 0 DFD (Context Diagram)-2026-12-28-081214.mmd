@@ -1,0 +1,13 @@
+flowchart LR
+    classDef entity fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef process fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+
+    Student["Student"]:::entity
+    System(("0.0<br/>Source-Grounded AI<br/>Study Workspace")):::process
+    LLM["External LLM API"]:::entity
+
+    Student -->|"Upload PDF, Query, Quiz Answers, Ratings"| System
+    System -->|"Cited Answers, Cards, Diagnostics, Charts"| Student
+
+    System -->|"Chunk Context & Prompts"| LLM
+    LLM -->|"Structured JSON / Answers"| System
