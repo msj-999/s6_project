@@ -1,0 +1,31 @@
+flowchart TB
+    classDef entity fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef process fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef store fill:#f8fafc,stroke:#111111,stroke-width:1.5px,color:#111111
+
+    Student["Student"]:::entity
+
+    P4_1(("4.1<br/>Load Unit Chunks<br/>& Build Quiz")):::process
+    P4_2(("4.2<br/>Score Submitted<br/>Answers")):::process
+    P4_3(("4.3<br/>Capture 4-Tag<br/>Mistake Labels")):::process
+    P4_4(("4.4<br/>Aggregate Readiness<br/>& Chart.js Metrics")):::process
+    P4_5(("4.5<br/>Persist Attempts,<br/>Logs & Telemetry")):::process
+
+    DS_Docs[("source_documents<br/>& note_chunks")]:::store
+    DS_Mock[("mock_attempts, mock_questions<br/>& mistake_logs")]:::store
+    DS_Eval[("eval_runs")]:::store
+
+    DS_Docs -->|"Unit Chunks"| P4_1
+    P4_1 -->|"Generated Quiz"| Student
+
+    Student -->|"Answers"| P4_2
+    P4_2 -->|"Question Results & Missed Items"| P4_3
+
+    Student -->|"4-Tag Mistake Labels"| P4_3
+    P4_3 -->|"Scored Attempt & Tagged Mistakes"| P4_4
+
+    P4_4 -->|"Score & Diagnostic Charts"| Student
+    P4_4 -->|"Attempt Summary & Log Data"| P4_5
+
+    P4_5 -->|"Save Attempts, Questions & Logs"| DS_Mock
+    P4_5 -.->|"Accuracy, Error Breakdown & Latency"| DS_Eval

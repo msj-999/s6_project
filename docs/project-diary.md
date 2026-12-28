@@ -8,3 +8,4 @@
 - Updated Level 0 DFD to remove DB store, add 0.0 label, and re-export.
 - Added Level 2 DFD for 2.0 TF-IDF Grounded Q&A including threshold gating and abstention path.
 - Added Level 2 DFD for 2.0 TF-IDF Grounded Q&A including threshold gating and abstention path.
+- Added Level 2 DFD for 4.0 Mock & Diagnostics covering quiz generation, 4-tag mistake logging, and Chart.js metrics.
