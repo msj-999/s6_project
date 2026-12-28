@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor Student
+    participant View as Mock View
+    participant DB as SQLite / ORM
+    participant Charts as Readiness Aggregator
+
+    Student->>View: Submit mock_attempt answers
+    View->>DB: Score mock_questions & update mock_attempts
+    View-->>Student: Show score + missed questions
+    Student->>View: Select 4-tag mistake label per miss
+    View->>DB: Save mistake_logs (unique question_id)
+    View->>Charts: Aggregate unit accuracy + tag counts
+    Charts-->>View: Aggregated metrics + series
+    View->>DB: Log mock telemetry to eval_runs
+    View-->>Student: Render Chart.js diagnostics
+
+
+  

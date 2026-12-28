@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor Student
+    participant View as Django Q&A View
+    participant Ret as TF-IDF Retriever
+    participant DB as SQLite / ORM
+    participant LLM as External LLM API
+
+    Student->>View: Submit question for unit_id
+    View->>DB: Fetch note_chunks for unit_id
+    DB-->>View: Return note_chunks
+    View->>Ret: Rank chunks by cosine similarity
+    Ret-->>View: Top-K chunks + scores
+
+    alt Evidence above threshold
+        View->>LLM: Send top chunks + grounding prompt
+        alt Valid response
+            LLM-->>View: Answer + chunk refs
+        else Timeout / API error
+            View->>View: Extractive fallback summary
+        end
+        View->>DB: Save qa_queries, qa_citations & eval_runs
+        View-->>Student: Render cited answer
+    else Low / no evidence
+        View->>View: Abstain ("Not found in notes")
+        View->>DB: Save qa_queries (abstained) & eval_runs
+        View-->>Student: Render abstention notice
+    end
+
+  
