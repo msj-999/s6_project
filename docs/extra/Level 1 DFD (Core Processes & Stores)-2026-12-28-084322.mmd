@@ -1,0 +1,48 @@
+flowchart TB
+    classDef entity fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef process fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef store fill:#f8fafc,stroke:#111111,stroke-width:1.5px,color:#111111
+
+    Student["Student"]:::entity
+    LLM["External LLM API"]:::entity
+
+    P1(("1.0<br/>Ingest & Chunk")):::process
+    P2(("2.0<br/>TF-IDF Q&A")):::process
+    P3(("3.0<br/>Flashcards")):::process
+    P4(("4.0<br/>Mock & Diagnostics")):::process
+    P5(("5.0<br/>Eval Logger")):::process
+
+    DS_Docs[("source_documents<br/>& note_chunks")]:::store
+    DS_QA[("qa_queries<br/>& qa_citations")]:::store
+    DS_Cards[("flashcards &<br/>flashcard_reviews")]:::store
+    DS_Mock[("mock_attempts, mock_questions<br/>& mistake_logs")]:::store
+    DS_Eval[("eval_runs")]:::store
+
+    Student -->|"PDF + Unit"| P1
+    P1 -->|"Cleaned Chunks"| DS_Docs
+    P1 -->|"Ingest Telemetry"| P5
+
+    Student -->|"Question"| P2
+    DS_Docs -->|"Top-K Chunks"| P2
+    P2 -->|"Chunk Context & Prompt"| LLM
+    LLM -->|"Grounded Answer"| P2
+    P2 -->|"Query + Citations"| DS_QA
+    P2 -->|"Q&A Telemetry"| P5
+    P2 -->|"Cited Answer / Abstain"| Student
+
+    DS_Docs -->|"Unit Chunks"| P3
+    P3 -->|"Prompt for Cards"| LLM
+    LLM -->|"Structured JSON Cards"| P3
+    P3 -->|"Cards & Reviews"| DS_Cards
+    P3 -->|"Flashcard Telemetry"| P5
+    Student -->|"Hard / Good / Easy"| P3
+    P3 -->|"Due Cards"| Student
+
+    DS_Docs -->|"Unit Chunks"| P4
+    Student -->|"Answers + 4-Tag Labels"| P4
+    P4 -->|"Score, Attempts & Logs"| DS_Mock
+    P4 -->|"Mock Telemetry"| P5
+    P4 -->|"Score & Charts"| Student
+
+    P5 -->|"Run Metrics"| DS_Eval
+

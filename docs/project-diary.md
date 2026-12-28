@@ -5,4 +5,5 @@
 - Organized `docs/diagrams/` and initialized the project diary.
 
 ## 2026-12-28
-- Updated Level 0 DFD to remove DB store, add 0.0 label, and re-export
+- Updated Level 0 DFD to remove DB store, add 0.0 label, and re-export.
+- Added Level 2 DFD for 2.0 TF-IDF Grounded Q&A including threshold gating and abstention path.
