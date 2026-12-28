@@ -1,0 +1,36 @@
+flowchart TB
+    classDef entity fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef process fill:#ffffff,stroke:#111111,stroke-width:2px,color:#111111
+    classDef store fill:#f8fafc,stroke:#111111,stroke-width:1.5px,color:#111111
+
+    Student["Student"]:::entity
+    LLM["External LLM API"]:::entity
+
+    P2_1(("2.1<br/>Retrieve & Rank<br/>(TF-IDF)")):::process
+    P2_2(("2.2<br/>Check Evidence<br/>Threshold")):::process
+    P2_3(("2.3<br/>Generate Answer<br/>(LLM / Fallback)")):::process
+    P2_4(("2.4<br/>Verify Citations<br/>or Abstain")):::process
+    P2_5(("2.5<br/>Persist Q&A &<br/>Eval Telemetry")):::process
+
+    DS_Docs[("source_documents<br/>& note_chunks")]:::store
+    DS_QA[("qa_queries<br/>& qa_citations")]:::store
+    DS_Eval[("eval_runs")]:::store
+
+    Student -->|"Question + Unit Filter"| P2_1
+    DS_Docs -->|"Unit Chunks"| P2_1
+    P2_1 -->|"Top-K Ranked Chunks"| P2_2
+
+    P2_2 -->|"Sufficient Context"| P2_3
+    P2_2 -->|"Low Similarity / No Match"| P2_4
+
+    P2_3 -->|"Grounded Prompt & Chunks"| LLM
+    LLM -->|"Draft Answer"| P2_3
+    P2_3 -->|"Answer + Source Refs"| P2_4
+
+    P2_4 -->|"Cited Answer / Abstain"| Student
+    P2_4 -->|"Query, Citations & Status"| P2_5
+
+    P2_5 -->|"Save Query & Citations"| DS_QA
+    P2_5 -.->|"Latency, Score & Abstain Flag"| DS_Eval
+
+
